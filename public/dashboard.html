@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarFree - Meu Painel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <a href="dashboard.html" class="logo">CarFree</a>
+        <nav class="nav">
+            <a href="estoque.html">Estoque</a>
+            <a href="verificacao.html">Verificação FIPE</a>
+            <a href="pesquisa_detran.html">Pesquisa Detran</a>
+            <a href="minha_conta.html">Minha Conta</a>
+            
+            <a href="/logout" class="btn-signup-link">
+                <button class="btn-signup" style="background-color: #dc3545;">Sair</button>
+            </a>
+        </nav>
+    </header> 
+
+    <main class="container" style="padding-top: 40px; min-height: 60vh;">
+        <h1>Bem-vindo ao seu Painel!</h1>
+        <p>Aqui você tem acesso rápido às ferramentas da loja.</p>
+        
+        <div class="grid-container" style="justify-content: flex-start;">
+            
+            <div class="card" style="flex: 0 0 250px; text-align: center; border: 2px solid #007bff;">
+                <div class="card-content">
+                    <h3>Carros na Loja</h3>
+                    <p>Veja e gerencie o estoque disponível para venda.</p>
+                    <a href="estoque.html" class="btn-primary-link" style="width: 100%; margin-top: 15px;">
+                        <button class="btn-primary">Estoque</button>
+                    </a>
+                </div>
+            </div>
+
+            <div class="card" style="flex: 0 0 250px; text-align: center; border: 2px solid #28a745;">
+                <div class="card-content">
+                    <h3>Consulta FIPE</h3>
+                    <p>Verifique o valor de mercado de veículos externos.</p>
+                    <a href="verificacao.html" class="btn-primary-link" style="width: 100%; margin-top: 15px;">
+                        <button class="btn-primary" style="background-color: #28a745;">Verificação</button>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="card" style="flex: 0 0 250px; text-align: center; border: 2px solid #f0ec07;">
+                <div class="card-content">
+                    <h3>Pesquisa Detran</h3>
+                    <p>Consulte histórico e pendências legais do veículo.</p>
+                    <a href="pesquisa_detran.html" class="btn-primary-link" style="width: 100%; margin-top: 15px;">
+                        <button class="btn-primary" style="background-color: #f0ec07;">Consultar Histórico</button>
+                    </a>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 CarFree. Todos os direitos reservados.</p>
+    </footer>
+    
+</body>
+</html>

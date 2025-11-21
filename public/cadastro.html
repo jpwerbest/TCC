@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarFree - Faça o seu Cadastro</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <a href="index.html" class="logo">CarFree</a>
+        <nav class="nav">
+            
+            <a href="login.html" class="btn-login-link">
+                <button class="btn-login">Login</button>
+            </a>
+            <a href="cadastro.html" class="btn-signup-link">
+                <button class="btn-signup">Cadastro</button>
+            </a>
+        </nav>
+    </header> 
+
+    <main class="auth-page">
+        <section class="auth-container">
+            <h2>Faça o seu Cadastro</h2>
+            <form class="auth-form">
+                <input type="text" placeholder="Nome Completo" required>
+                <input type="email" placeholder="E-mail" required>
+                <input type="password" placeholder="Senha" required>
+                
+                <select id="select-estado" required>
+                    <option value="" disabled selected>Selecione seu Estado</option>
+                </select>
+
+                <select id="select-cidade" required disabled>
+                    <option value="" disabled selected>Selecione sua Cidade</option>
+                </select>
+                
+                <a href="index.html" class="btn-primary-link" style="width: 100%; text-decoration: none;">
+                    <button type="submit" class="btn-primary">Criar Conta</button>
+                </a>
+                
+                <p style="margin-top: 20px;">Já tem conta? <a href="login.html">Faça Login</a></p>
+            </form>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 CarFree. Todos os direitos reservados.</p>
+    </footer>
+
+    <script>
+        // =========================================================
+        // 1. DADOS SIMPLIFICADOS DO BRASIL
+        // =========================================================
+        // ATENÇÃO: Use uma lista completa ou API externa para produção real.
+        const estadosCidades = {
+            'AC': ['Selecione sua Cidade', 'Rio Branco', 'Cruzeiro do Sul'],
+            'AM': ['Selecione sua Cidade', 'Manaus', 'Parintins'],
+            'BA': ['Selecione sua Cidade', 'Salvador', 'Feira de Santana', 'Vitória da Conquista'],
+            'CE': ['Selecione sua Cidade', 'Fortaleza', 'Caucaia', 'Sobral'],
+            'MG': ['Selecione sua Cidade', 'Belo Horizonte', 'Contagem', 'Uberlândia'],
+            'RJ': ['Selecione sua Cidade', 'Rio de Janeiro', 'Niterói', 'Duque de Caxias'],
+            'SP': ['Selecione sua Cidade', 'São Paulo', 'Campinas', 'Santos', 'Ribeirão Preto'],
+            // Adicione mais estados aqui...
+        };
+
+        // =========================================================
+        // 2. LÓGICA DE POPULAÇÃO E CONEXÃO
+        // =========================================================
+        const selectEstado = document.getElementById('select-estado');
+        const selectCidade = document.getElementById('select-cidade');
+
+        // Popula o SELECT de Estados
+        function popularEstados() {
+            // Itera sobre as abreviações dos estados
+            for (let estadoAbreviacao in estadosCidades) {
+                const option = document.createElement('option');
+                option.value = estadoAbreviacao;
+                option.textContent = estadoAbreviacao; 
+                selectEstado.appendChild(option);
+            }
+        }
+
+        // Popula o SELECT de Cidades
+        function popularCidades(estadoSelecionado) {
+            // Limpa a lista de cidades e adiciona a opção de placeholder
+            selectCidade.innerHTML = '<option value="" disabled selected>Selecione sua Cidade</option>'; 
+
+            const cidades = estadosCidades[estadoSelecionado];
+
+            if (cidades && cidades.length > 1) { // Verifica se há cidades além do placeholder
+                // Itera sobre as cidades e cria as opções
+                cidades.slice(1).forEach((cidade) => { // Ignora o primeiro elemento 'Selecione sua Cidade'
+                    const option = document.createElement('option');
+                    option.value = cidade;
+                    option.textContent = cidade;
+                    selectCidade.appendChild(option);
+                });
+                selectCidade.disabled = false;
+            } else {
+                selectCidade.disabled = true;
+            }
+        }
+
+        // Event Listener: Ação ao mudar o Estado
+        selectEstado.addEventListener('change', function() {
+            const estadoEscolhido = this.value;
+            if (estadoEscolhido) {
+                popularCidades(estadoEscolhido);
+            } else {
+                // Reinicia a lista de cidades
+                selectCidade.disabled = true;
+                selectCidade.innerHTML = '<option value="" disabled selected>Selecione sua Cidade</option>';
+            }
+        });
+
+        // Inicialização: Carrega os estados ao carregar a página
+        document.addEventListener('DOMContentLoaded', popularEstados);
+    </script>
+</body>
+</html>

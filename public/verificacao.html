@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarFree - Verificação FIPE</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Estilos básicos para a página de verificação */
+        .fipe-search-form {
+            background-color: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            max-width: 800px;
+            margin: 40px auto;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group select, .form-group button {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+
+        .form-group select:disabled {
+            background-color: #e9ecef;
+        }
+        
+        .fipe-result-box {
+            margin-top: 30px;
+            padding: 20px;
+            border: 2px solid #007bff;
+            border-radius: 8px;
+            background-color: #e7f3ff;
+            text-align: center;
+        }
+        
+        .fipe-result-box h3 {
+            color: #007bff;
+            margin-top: 0;
+            font-size: 1.5em;
+        }
+
+        .fipe-result-box p {
+            font-size: 1.2em;
+            margin: 5px 0;
+            color: #333;
+        }
+        
+        .fipe-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #28a745;
+        }
+
+        .loading-message {
+            text-align: center;
+            font-style: italic;
+            color: #6c757d;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <a href="dashboard.html" class="logo">CarFree</a>
+        <nav class="nav">
+            <a href="estoque.html">Estoque</a>
+            <a href="verificacao.html" style="font-weight: bold; color: #007bff;">Verificação FIPE</a>
+            <a href="minha_conta.html">Minha Conta</a>
+            <a href="pesquisa_detran.html">Pesquisa Detran</a>
+            
+            <a href="/logout" class="btn-signup-link">
+                <button class="btn-signup" style="background-color: #dc3545;">Sair</button>
+            </a>
+        </nav>
+    </header> 
+
+    <main class="container" style="padding-top: 40px; min-height: 60vh;">
+        <h1>Consulta de Preço Médio FIPE</h1>
+        <p>Utilize esta ferramenta para verificar o preço médio de mercado de qualquer veículo, utilizando a tabela oficial da FIPE (via API pública).</p>
+
+        <section class="fipe-search-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="tipoVeiculo">Tipo de Veículo</label>
+                    <select id="tipoVeiculo">
+                        <option value="carro">Carro</option>
+                        <option value="moto">Moto</option>
+                        <option value="caminhao">Caminhão</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="selectMarca">Marca</label>
+                    <select id="selectMarca" disabled>
+                        <option value="">-- Selecione a Marca --</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="selectModelo">Modelo</label>
+                    <select id="selectModelo" disabled>
+                        <option value="">-- Selecione o Modelo --</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="selectAno">Ano / Combustível</label>
+                    <select id="selectAno" disabled>
+                        <option value="">-- Selecione o Ano --</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <button class="btn-primary" id="btnConsultar" onclick="handleConsultaFinal()" disabled>
+                    Consultar Valor FIPE
+                </button>
+            </div>
+            
+            <p class="loading-message" id="loadingMessage"></p>
+        </section>
+
+        <section class="fipe-result-box" id="resultadoFipe" style="display: none;">
+            <h3>Resultado da Consulta FIPE</h3>
+            <p>Veículo: <span id="resultadoNome"></span></p>
+            <p>Mês de Referência: <span id="resultadoMesRef"></span></p>
+            <p>Preço Médio:</p>
+            <p class="fipe-value" id="resultadoValor">R$ 0,00</p>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 CarFree. Todos os direitos reservados.</p>
+    </footer>
+
+    <script>
+        // =======================================================================================
+        // CÓDIGO JAVASCRIPT PARA CONSULTA FIPE (FRONTEND)
+        // =======================================================================================
+        
+        // Configuração da API Pública
+        const FIPE_API_BASE_URL = 'https://parallelum.com.br/fipe/api/v1';
+        const TIPO_MAP = {
+            'carro': 'carros',
+            'moto': 'motos',
+            'caminhao': 'caminhoes'
+        };
+
+        // Elementos do DOM
+        const tipoVeiculo = document.getElementById('tipoVeiculo');
+        const selectMarca = document.getElementById('selectMarca');
+        const selectModelo = document.getElementById('selectModelo');
+        const selectAno = document.getElementById('selectAno');
+        const btnConsultar = document.getElementById('btnConsultar');
+        const loadingMessage = document.getElementById('loadingMessage');
+        const resultadoFipe = document.getElementById('resultadoFipe');
+
+        // ---------------------------------------------------------------------------------------
+        // Funções Auxiliares de UI
+        // ---------------------------------------------------------------------------------------
+
+        /** Limpa um select e o popula com uma opção inicial. */
+        function resetSelect(element, placeholder, disabled = true) {
+            element.innerHTML = `<option value="">-- ${placeholder} --</option>`;
+            element.disabled = disabled;
+        }
+
+        /** Exibe mensagens de carregamento. */
+        function showLoading(message = "Carregando...") {
+            loadingMessage.textContent = message;
+            loadingMessage.style.display = 'block';
+        }
+
+        /** Oculta mensagens de carregamento. */
+        function hideLoading() {
+            loadingMessage.style.display = 'none';
+        }
+
+        /** Habilita ou desabilita o botão de consulta final. */
+        function checkFinalButton() {
+            btnConsultar.disabled = !selectAno.value;
+        }
+
+        // ---------------------------------------------------------------------------------------
+        // Funções de Comunicação com a API
+        // ---------------------------------------------------------------------------------------
+
+        async function apiFipeFetch(endpoint) {
+            try {
+                const url = `${FIPE_API_BASE_URL}/${endpoint}`;
+                const response = await fetch(url);
+                if (!response.ok) {
+                    throw new Error(`Erro HTTP! Status: ${response.status}`);
+                }
+                return await response.json();
+            } catch (error) {
+                console.error("Erro na requisição FIPE:", error);
+                return null;
+            }
+        }
+
+        async function consultarMarcas(tipo) {
+            const endpoint = `${TIPO_MAP[tipo]}/marcas`;
+            return apiFipeFetch(endpoint);
+        }
+
+        async function consultarModelos(tipo, codigoMarca) {
+            const endpoint = `${TIPO_MAP[tipo]}/marcas/${codigoMarca}/modelos`;
+            const result = await apiFipeFetch(endpoint);
+            return result ? result.modelos : null;
+        }
+
+        async function consultarAnos(tipo, codigoMarca, codigoModelo) {
+            const endpoint = `${TIPO_MAP[tipo]}/marcas/${codigoMarca}/modelos/${codigoModelo}/anos`;
+            return apiFipeFetch(endpoint);
+        }
+
+        async function consultarValorFipe(tipo, codigoMarca, codigoModelo, codigoAno) {
+            const endpoint = `${TIPO_MAP[tipo]}/marcas/${codigoMarca}/modelos/${codigoModelo}/anos/${codigoAno}`;
+            return apiFipeFetch(endpoint);
+        }
+
+        // ---------------------------------------------------------------------------------------
+        // Funções de Lógica (Cascata)
+        // ---------------------------------------------------------------------------------------
+
+        async function populateMarcas() {
+            const tipo = tipoVeiculo.value;
+            resetSelect(selectMarca, "Selecione a Marca", true);
+            resetSelect(selectModelo, "Selecione o Modelo", true);
+            resetSelect(selectAno, "Selecione o Ano", true);
+            resultadoFipe.style.display = 'none';
+            btnConsultar.disabled = true;
+
+            if (!tipo) return;
+
+            showLoading("Carregando marcas...");
+            const marcas = await consultarMarcas(tipo);
+            hideLoading();
+
+            if (marcas) {
+                marcas.forEach(m => {
+                    const option = new Option(m.nome, m.codigo);
+                    selectMarca.appendChild(option);
+                });
+                selectMarca.disabled = false;
+            }
+        }
+
+        async function populateModelos() {
+            const tipo = tipoVeiculo.value;
+            const codigoMarca = selectMarca.value;
+
+            resetSelect(selectModelo, "Selecione o Modelo", true);
+            resetSelect(selectAno, "Selecione o Ano", true);
+            resultadoFipe.style.display = 'none';
+            btnConsultar.disabled = true;
+
+            if (!codigoMarca) return;
+
+            showLoading("Carregando modelos...");
+            const modelos = await consultarModelos(tipo, codigoMarca);
+            hideLoading();
+
+            if (modelos && modelos.length > 0) {
+                modelos.forEach(m => {
+                    const option = new Option(m.nome, m.codigo);
+                    selectModelo.appendChild(option);
+                });
+                selectModelo.disabled = false;
+            }
+        }
+
+        async function populateAnos() {
+            const tipo = tipoVeiculo.value;
+            const codigoMarca = selectMarca.value;
+            const codigoModelo = selectModelo.value;
+
+            resetSelect(selectAno, "Selecione o Ano", true);
+            resultadoFipe.style.display = 'none';
+            btnConsultar.disabled = true;
+
+            if (!codigoModelo) return;
+
+            showLoading("Carregando anos...");
+            const anos = await consultarAnos(tipo, codigoMarca, codigoModelo);
+            hideLoading();
+
+            if (anos && anos.length > 0) {
+                anos.forEach(a => {
+                    const option = new Option(a.nome, a.codigo);
+                    selectAno.appendChild(option);
+                });
+                selectAno.disabled = false;
+            }
+        }
+
+        async function handleConsultaFinal() {
+            const tipo = tipoVeiculo.value;
+            const codigoMarca = selectMarca.value;
+            const codigoModelo = selectModelo.value;
+            const codigoAno = selectAno.value;
+
+            if (!codigoAno) return;
+
+            resultadoFipe.style.display = 'none';
+            showLoading("Consultando valor FIPE...");
+            btnConsultar.disabled = true;
+
+            const resultado = await consultarValorFipe(tipo, codigoMarca, codigoModelo, codigoAno);
+            hideLoading();
+            btnConsultar.disabled = false; // Habilita o botão para novas consultas
+
+            if (resultado && resultado.Valor) {
+                document.getElementById('resultadoNome').textContent = `${resultado.Marca} ${resultado.Modelo} ${resultado.AnoModelo}`;
+                document.getElementById('resultadoMesRef').textContent = resultado.MesReferencia;
+                document.getElementById('resultadoValor').textContent = resultado.Valor;
+                resultadoFipe.style.display = 'block';
+            } else {
+                alert("Não foi possível obter o valor FIPE. Tente novamente.");
+            }
+        }
+
+        // ---------------------------------------------------------------------------------------
+        // Event Listeners
+        // ---------------------------------------------------------------------------------------
+        
+        tipoVeiculo.addEventListener('change', populateMarcas);
+        selectMarca.addEventListener('change', populateModelos);
+        selectModelo.addEventListener('change', populateAnos);
+        selectAno.addEventListener('change', checkFinalButton);
+
+        // Inicialização
+        window.onload = populateMarcas;
+        
+    </script>
+</body>
+</html>

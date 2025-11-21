@@ -1,0 +1,400 @@
+/* ========================================================= */
+/* CSS Base e Estilos Comuns */
+/* ========================================================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+/* ADIÇÃO CRUCIAL PARA ROLAGEM SUAVE */
+html {
+    scroll-behavior: smooth;
+}
+/* FIM DA ADIÇÃO */
+
+body {
+    line-height: 1.6;
+    color: #333;
+    background-color: #fff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    line-height: 1.6;
+    color: #333;
+    background-color: #fff;
+}
+
+h2 {
+    font-size: 1.8em;
+    margin-bottom: 20px;
+    padding-top: 20px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Botões */
+.btn-primary-link, .btn-secondary-link {
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-primary, .btn-secondary {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background-color 0.3s;
+}
+
+.btn-primary {
+    background-color: #007bff; /* Azul de destaque */
+    color: white;
+}
+
+.btn-secondary {
+    background-color: #f8f9fa; /* Cinza claro */
+    color: #333;
+    border: 1px solid #ccc;
+}
+
+/* ========================================================= */
+/* Header (Reutilizado em todas as páginas) */
+/* ========================================================= */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 40px;
+    border-bottom: 1px solid #eee;
+    background-color: white;
+}
+
+.logo {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: #007bff;
+    text-decoration: none;
+}
+
+.nav a {
+    text-decoration: none;
+    color: #333;
+    margin-left: 20px;
+}
+
+.nav .btn-login-link, .nav .btn-signup-link {
+    margin-left: 10px;
+}
+
+.btn-login, .btn-signup {
+    padding: 8px 15px;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.btn-login {
+    background: none;
+    color: #333;
+}
+
+.btn-signup {
+    background-color: #28a745;
+    color: white;
+}
+
+/* ========================================================= */
+/* Footer (Simples, para estrutura) */
+/* ========================================================= */
+.footer {
+    padding: 20px;
+    text-align: center;
+    border-top: 1px solid #eee;
+    background-color: #f8f9fa;
+    margin-top: 40px;
+}
+
+/* ========================================================= */
+/* 1. Landing Page (index.html) */
+/* ========================================================= */
+.landing-section {
+    padding: 40px;
+}
+
+/* Hero Section */
+.hero {
+    background-color: #f8f9fa;
+    padding: 60px 40px;
+}
+
+.hero h1 {
+    font-size: 2.5em;
+    margin-bottom: 10px;
+}
+
+/* Grid de Cards (Ofertas, Planos, Feedbacks) */
+.grid-container {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    justify-content: space-between;
+}
+
+.card {
+    flex: 1 1 calc(33.333% - 20px); 
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.card-img {
+    width: 100%;
+    height: 150px;
+    background-color: #ccc; /* Cor de placeholder */
+    display: block;
+}
+
+.card-content {
+    padding: 15px;
+}
+
+/* Featured Content (Imagem e Texto) */
+.featured-content {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr; /* Texto à esquerda, Imagem à direita */
+    gap: 30px;
+    padding: 40px;
+    align-items: center;
+}
+
+.image-content img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    display: block;
+}
+
+/* ========================================================= */
+/* 2. Login/Cadastro (login.html & cadastro.html) */
+/* ========================================================= */
+.auth-page {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 50px 20px;
+    min-height: calc(100vh - 150px); 
+    background-color: #f8f9fa; 
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 450px;
+    padding: 30px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+.auth-form input, 
+.auth-form select,
+.auth-form button {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1em;
+}
+
+.auth-form .btn-primary {
+    margin-top: 10px;
+}
+
+/* ========================================================= */
+/* 3. Detalhe do Produto (produto.html) */
+/* ========================================================= */
+.product-detail-page {
+    padding-top: 40px;
+}
+
+/* Grid Imagem/Detalhes */
+.product-main-info {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr; 
+    gap: 40px;
+    margin-bottom: 60px;
+}
+
+.product-image-gallery img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    background-color: #ddd;
+}
+
+.product-category {
+    color: #6c757d;
+    font-size: 0.9em;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.product-price {
+    font-size: 2em;
+    font-weight: bold;
+    color: #007bff;
+    margin: 15px 0;
+}
+
+.product-action-btn {
+    width: 100%;
+    margin-top: 20px;
+}
+
+/* Produtos Relacionados Grid */
+.related-products-grid {
+    display: flex; 
+    gap: 20px;
+    flex-wrap: wrap; 
+    margin-top: 20px;
+    margin-bottom: 60px;
+}
+
+.related-products-grid .card {
+    flex: 1 1 calc(25% - 20px); /* 4 produtos por linha */
+}
+
+/* Menu de Abas */
+.product-tabs {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 30px;
+}
+
+.tab-menu {
+    display: flex;
+    flex-direction: column;
+}
+
+.tab-menu a {
+    text-decoration: none;
+    padding: 10px 0;
+    color: #333;
+    border-bottom: 1px solid #eee;
+}
+
+.tab-menu a.active {
+    font-weight: bold;
+    color: #007bff;
+    border-left: 3px solid #007bff;
+    padding-left: 10px;
+}
+
+/* ========================================================= */
+/* Responsividade */
+/* ========================================================= */
+@media (max-width: 992px) {
+    /* Produtos Relacionados: 2 por linha */
+    .related-products-grid .card {
+        flex: 1 1 calc(50% - 20px);
+    }
+    
+    /* Detalhe do Produto: Empilha */
+    .product-main-info, .product-tabs {
+        grid-template-columns: 1fr; 
+    }
+}
+
+@media (max-width: 768px) {
+    /* Header: Empilha */
+    .header {
+        flex-direction: column;
+    }
+    .nav {
+        margin-top: 10px;
+    }
+    /* Cards: 1 por linha */
+    .card {
+        flex: 1 1 100%;
+    }
+    /* Conteúdo com Imagem: Empilha */
+    .featured-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+
+/* ========================================================= */
+/* ESTILOS DO MODAL (Janela Pop-up de Gerenciamento) */
+/* ========================================================= */
+
+/* Fundo escuro que cobre toda a tela */
+.modal-overlay {
+    display: none; /* Começa escondido */
+    position: fixed;
+    z-index: 1000; /* Garante que fique acima de todo o resto */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.7); /* Fundo preto semi-transparente */
+}
+
+/* Conteúdo centralizado do Modal */
+.modal-content {
+    background-color: #fff;
+    margin: 10% auto; /* 10% do topo e centralizado horizontalmente */
+    padding: 30px;
+    border: 1px solid #888;
+    width: 80%; /* Largura padrão */
+    max-width: 600px; /* Largura máxima */
+    border-radius: 8px;
+    position: relative;
+    animation-name: animatetop;
+    animation-duration: 0.4s;
+}
+
+/* Animação para aparecer de cima (opcional, mas moderno) */
+@keyframes animatetop {
+    from {top: -300px; opacity: 0}
+    to {top: 0; opacity: 1}
+}
+
+/* Botão de fechar (X) */
+.close-button {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close-button:hover,
+.close-button:focus {
+    color: #000;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.modal-section {
+    padding: 15px 0;
+    border-top: 1px solid #eee;
+}

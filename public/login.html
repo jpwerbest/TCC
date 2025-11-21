@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarFree - Faça o Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <a href="index.html" class="logo">CarFree</a>
+        <nav class="nav">
+            <a href="pesquisa.html">Vendas</a>
+            <a href="#">Destaques</a>
+            <a href="#sobre">Sobre</a>
+            <a href="#contato-final">Contato</a>
+            
+            <a href="login.html" class="btn-login-link">
+                <button class="btn-login">Login</button>
+            </a>
+            <a href="cadastro.html" class="btn-signup-link">
+                <button class="btn-signup">Cadastro</button>
+            </a>
+        </nav>
+    </header> 
+
+    <main class="auth-page">
+        <section class="auth-container">
+            <h2>Faça o Login</h2>
+            
+            <div id="error-message" style="color: red; margin-bottom: 15px; display: none;"></div>
+
+            <form class="auth-form" method="POST" action="/login">
+                <input type="email" name="email" placeholder="E-mail" required>
+                <input type="password" name="password" placeholder="Senha" required>
+                
+                <button type="submit" class="btn-primary" style="width: 100%;">Entrar</button>
+                
+                <p style="margin-top: 20px;">Não tem conta? <a href="cadastro.html">Cadastre-se</a></p>
+            </form>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 CarFree. Todos os direitos reservados.</p>
+    </footer>
+    
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const errorCode = urlParams.get('error');
+        const errorMessageDiv = document.getElementById('error-message');
+        
+        if (errorCode === '1') {
+             errorMessageDiv.textContent = 'Você precisa estar logado para acessar esta página.';
+             errorMessageDiv.style.display = 'block';
+        } else if (errorCode === '2') {
+            errorMessageDiv.textContent = 'E-mail ou senha inválidos. Tente novamente.';
+            errorMessageDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

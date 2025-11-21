@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarFree - Gestão de Estoque (IndexedDB)</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos base */
+        body { font-family: 'Inter', sans-serif; background-color: #f4f7f6; }
+        .header { background-color: #007bff; color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .logo { font-size: 1.5em; font-weight: bold; text-decoration: none; color: white; }
+        .nav a { margin-left: 20px; color: white; text-decoration: none; font-weight: 500; transition: opacity 0.3s; }
+        .nav a:hover { opacity: 0.8; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .btn-primary { background-color: #28a745; color: white; padding: 10px 20px; border-radius: 6px; font-weight: 600; transition: background-color 0.3s; }
+        .btn-primary:hover { background-color: #218838; }
+        .btn-danger { background-color: #dc3545; color: white; padding: 8px 15px; border-radius: 6px; transition: background-color 0.3s; }
+        .btn-danger:hover { background-color: #c82333; }
+        .btn-info { background-color: #17a2b8; color: white; padding: 8px 15px; border-radius: 6px; transition: background-color 0.3s; }
+        .btn-info:hover { background-color: #138496; }
+        /* Estilos de Status */
+        .status-disponível { background-color: #d4edda; color: #155724; padding: 5px 10px; border-radius: 4px; font-weight: 600; }
+        .status-reservado { background-color: #fff3cd; color: #856404; padding: 5px 10px; border-radius: 4px; font-weight: 600; }
+        .status-vendido { background-color: #f8d7da; color: #721c24; padding: 5px 10px; border-radius: 4px; font-weight: 600; }
+
+
+        /* Estilos da Tabela */
+        .stock-table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        .stock-table th, .stock-table td { padding: 15px; text-align: left; background-color: white; }
+        .stock-table th { background-color: #e9ecef; color: #495057; font-weight: 600; border-radius: 6px 6px 0 0; }
+        .stock-table tr:not(:first-child) td { border-bottom: 1px solid #dee2e6; }
+        .stock-table tr:first-child th:first-child { border-top-left-radius: 6px; }
+        .stock-table tr:first-child th:last-child { border-top-right-radius: 6px; }
+        .stock-table tbody tr { box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .stock-table tbody tr:hover { background-color: #f8f9fa; cursor: pointer; }
+
+        /* Estilos do Modal */
+        .modal-overlay { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.5); padding-top: 60px; }
+        .modal-content { background-color: #fefefe; margin: 5% auto; padding: 30px; border-radius: 10px; width: 90%; max-width: 800px; position: relative; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .close-button { color: #aaa; float: right; font-size: 32px; font-weight: bold; position: absolute; top: 10px; right: 20px; cursor: pointer; }
+        .close-button:hover { color: #333; }
+
+        /* Estilos de Formulário */
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #333; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ced4da; border-radius: 4px; box-sizing: border-box; }
+        .fipe-section { border: 1px solid #007bff; padding: 15px; border-radius: 8px; background-color: #e6f3ff; margin-top: 20px; }
+        .fipe-result-box { margin-top: 15px; padding: 10px; border-radius: 4px; font-weight: bold; text-align: center; }
+        .fipe-result-box.loading { background-color: #fff3cd; color: #856404; border: 1px solid #ffc107; }
+        .fipe-result-box.success { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .fipe-result-box.error { background-color: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+        /* Filtros */
+        .filters-bar { display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 25px; background-color: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .filters-bar select, .filters-bar input { padding: 8px; border: 1px solid #ced4da; border-radius: 4px; flex-grow: 1; min-width: 150px; }
+    </style>
+</head>
+<body onload="initApp()">
+
+    <header class="header">
+        <a href="dashboard.html" class="logo">CarFree</a>
+        <nav class="nav">
+            <a href="estoque.html" style="font-weight: bold; color: yellow;">Estoque</a>
+            <a href="verificacao.html">Verificação FIPE</a>
+            <a href="minha_conta.html">Minha Conta</a>
+            <a href="pesquisa_detran.html">Pesquisa Detran</a>
+            
+            <a href="/logout" class="btn-signup-link">
+                <button class="btn-signup" style="background-color: #dc3545;">Sair</button>
+            </a>
+        </nav>
+    </header> 
+
+    <main class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h1 class="text-3xl font-bold text-gray-800">Estoque de Veículos (DB Local)</h1>
+            <button class="btn-primary" onclick="openAddCarModal()">Adicionar Novo Veículo</button>
+        </div>
+
+        <div class="filters-bar">
+            <select id="filter-marca-fipe" onchange="loadFipeFilterModels(this.value); filterCars()">
+                <option value="">Todas as Marcas (Carregando...)</option>
+            </select>
+            
+            <select id="filter-modelo-fipe" onchange="filterCars()" disabled>
+                <option value="">Todos os Modelos</option>
+            </select>
+            
+            <select id="filter-status" onchange="filterCars()">
+                <option value="">Todos os Status</option>
+                <option value="Disponível">Disponível</option>
+                <option value="Vendido">Vendido</option>
+                <option value="Reservado">Reservado</option>
+            </select>
+            
+            <input type="text" id="filter-search" oninput="filterCars()" placeholder="Pesquisar por Placa ou Chassi">
+        </div>
+
+        <table class="stock-table">
+            <thead>
+                <tr>
+                    <th>Placa</th>
+                    <th>Marca</th>
+                    <th>Modelo</th>
+                    <th>Preço de Venda</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="stock-list">
+                </tbody>
+        </table>
+        
+        <p id="no-cars-message" style="text-align: center; margin-top: 30px; color: #6c757d; font-size: 1.1em; display: none;">Nenhum veículo encontrado no estoque.</p>
+
+    </main>
+
+    <div id="addCarModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('addCarModal')">&times;</span>
+            <h2>Adicionar Novo Veículo</h2>
+            <form id="addCarForm" onsubmit="addCar(event)">
+                <h3 style="margin-top: 15px; font-size: 1.2em; border-bottom: 1px solid #eee; padding-bottom: 5px;">Dados Obrigatórios</h3>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="new_placa">Placa</label>
+                        <input type="text" id="new_placa" required maxlength="7">
+                    </div>
+                    <div class="form-group">
+                        <label for="new_chassi">Chassi (Últimos 8 dígitos)</label>
+                        <input type="text" id="new_chassi" required minlength="8" maxlength="17">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="new_marca_select">Marca (FIPE)</label>
+                        <select id="new_marca_select" required onchange="loadFipeModels(this.value)">
+                            <option value="">Carregando Marcas...</option>
+                        </select>
+                        <input type="hidden" id="new_marca_name">
+                    </div>
+                    <div class="form-group">
+                        <label for="new_modelo_select">Modelo (FIPE)</label>
+                        <select id="new_modelo_select" required disabled onchange="loadFipeYears(document.getElementById('new_marca_select').value, this.value)">
+                            <option value="">Aguardando Marca</option>
+                        </select>
+                        <input type="hidden" id="new_modelo_name">
+                    </div>
+                    <div class="form-group">
+                        <label for="new_ano_select">Ano Modelo (FIPE)</label>
+                        <select id="new_ano_select" required disabled onchange="fetchFipePriceAdd(document.getElementById('new_marca_select').value, document.getElementById('new_modelo_select').value, this.value)">
+                            <option value="">Aguardando Modelo</option>
+                        </select>
+                        <input type="hidden" id="new_ano_modelo_value">
+                    </div>
+                    <div class="form-group">
+                        <label for="fipe_price_display">Preço FIPE</label>
+                        <span id="fipe_price_display" class="w-full p-2 block border border-blue-400 bg-blue-50 rounded-md font-bold text-center">Aguardando Seleção...</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="new_preco_compra">Preço de Compra (R$)</label>
+                        <input type="number" id="new_preco_compra" step="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new_preco_venda">Preço de Venda (R$)</label>
+                        <input type="number" id="new_preco_venda" step="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="new_status">Status</label>
+                        <select id="new_status" required>
+                            <option value="Disponível">Disponível</option>
+                            <option value="Reservado">Reservado</option>
+                            <option value="Vendido">Vendido</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary mt-6" style="width: 100%;">Salvar Veículo</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="editCarModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('editCarModal')">&times;</span>
+            <h2>Gerenciar Veículo <span id="edit-placa-title" style="color:#007bff;"></span></h2>
+            
+            <form id="editCarForm" onsubmit="saveCarChanges(event)">
+                <input type="hidden" id="edit_id">
+
+                <h3 style="margin-top: 15px; font-size: 1.2em; border-bottom: 1px solid #eee; padding-bottom: 5px;">Dados Principais</h3>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="edit_placa">Placa</label>
+                        <input type="text" id="edit_placa" required maxlength="7" readonly style="background-color: #f0f0f0;">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_chassi">Chassi (Últimos 8 dígitos)</label>
+                        <input type="text" id="edit_chassi" required minlength="8" maxlength="17">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_marca">Marca</label>
+                        <input type="text" id="edit_marca" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_modelo">Modelo</label>
+                        <input type="text" id="edit_modelo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_ano_modelo">Ano Modelo</label>
+                        <input type="number" id="edit_ano_modelo" required min="1900" max="2100">
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_preco_compra">Preço de Compra (R$)</label>
+                        <input type="number" id="edit_preco_compra" step="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_preco_venda">Preço de Venda (R$)</label>
+                        <input type="number" id="edit_preco_venda" step="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_status">Status</label>
+                        <select id="edit_status" required>
+                            <option value="Disponível">Disponível</option>
+                            <option value="Reservado">Reservado</option>
+                            <option value="Vendido">Vendido</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="fipe-section">
+                    <h3 style="font-size: 1.2em; color: #007bff; margin-bottom: 10px;">Valor Tabela FIPE (Consulta Automática)</h3>
+                    <div id="fipe-result" class="fipe-result-box loading">
+                        Iniciando busca automática do valor FIPE...
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-top: 30px;">
+                    <button type="button" class="btn-danger" onclick="deleteCar()">Excluir Veículo</button>
+                    <button type="submit" class="btn-primary">Salvar Alterações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="messageModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <span class="close-button" onclick="closeModal('messageModal')">&times;</span>
+            <p id="messageText" style="font-size: 1.1em; margin-top: 20px;"></p>
+            <button class="btn-primary mt-4" onclick="closeModal('messageModal')">OK</button>
+        </div>
+    </div>
+    
+    <footer class="footer">
+        <p>&copy; 2025 CarFree. Todos os direitos reservados.</p>
+    </footer>
+
+    <script>
+        // Variáveis do Frontend
+        let cars = []; // Array que agora será populado pelo IndexedDB
+        let nextCarId = 1; 
+        const FIPE_API_BASE = 'https://parallelum.com.br/fipe/api/v1/carros';
+
+        // =======================================================================================
+        // VARIÁVEIS E FUNÇÕES DE CONEXÃO INDEXEDDB
+        // =======================================================================================
+
+        const DB_NAME = 'CarFreeDB';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'veiculos';
+        let db; // Variável global para armazenar a instância do banco
+
+        function openDatabase() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) {
+                    return reject(new Error("IndexedDB não suportado neste navegador."));
+                }
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+                request.onupgradeneeded = (event) => {
+                    const db = event.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        const objectStore = db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+                        objectStore.createIndex('placa_idx', 'placa', { unique: true });
+                    }
+                };
+
+                request.onsuccess = (event) => {
+                    db = event.target.result;
+                    console.log('IndexedDB conectado com sucesso.');
+                    resolve(db);
+                };
+
+                request.onerror = (event) => {
+                    console.error('Erro ao abrir IndexedDB:', event.target.errorCode);
+                    reject(event.target.errorCode);
+                };
+            });
+        }
+
+        function getObjectStore(mode) {
+            const transaction = db.transaction([STORE_NAME], mode);
+            return transaction.objectStore(STORE_NAME);
+        }
+        
+        async function loadAllCarsFromDB() {
+            return new Promise((resolve) => {
+                if (!db) return resolve();
+                const store = getObjectStore('readonly');
+                const request = store.getAll();
+                
+                request.onsuccess = (event) => {
+                    cars = event.target.result;
+                    const maxId = cars.reduce((max, car) => Math.max(max, car.id), 0);
+                    nextCarId = maxId + 1;
+                    console.log(`Carregados ${cars.length} veículos do IndexedDB. Próximo ID: ${nextCarId}`);
+                    resolve();
+                };
+
+                request.onerror = (event) => {
+                    console.error('Erro ao carregar veículos:', event.target.errorCode);
+                    resolve();
+                };
+            });
+        }
+        
+        async function addCarToDB(car) {
+            return new Promise((resolve, reject) => {
+                const store = getObjectStore('readwrite');
+                // Remove o ID para que o IndexedDB defina o valor com autoIncrement
+                const carToStore = { ...car };
+                // O IndexedDB precisa saber que é um novo item se não tiver ID, ou o keyPath não é usado
+                delete carToStore.id; 
+                
+                const request = store.add(carToStore);
+
+                request.onsuccess = (event) => {
+                    const newId = event.target.result;
+                    car.id = newId; 
+                    nextCarId = newId + 1;
+                    resolve(car);
+                };
+                
+                request.onerror = (event) => {
+                    reject(new Error('Erro ao adicionar veículo: ' + event.target.error.message));
+                };
+            });
+        }
+        
+        async function updateCarInDB(car) {
+            return new Promise((resolve, reject) => {
+                const store = getObjectStore('readwrite');
+                const request = store.put(car); 
+
+                request.onsuccess = () => resolve();
+                
+                request.onerror = (event) => {
+                    reject(new Error('Erro ao atualizar veículo: ' + event.target.error.message));
+                };
+            });
+        }
+        
+        async function deleteCarFromDB(id) {
+            return new Promise((resolve, reject) => {
+                const store = getObjectStore('readwrite');
+                const request = store.delete(id);
+
+                request.onsuccess = () => resolve();
+                
+                request.onerror = (event) => {
+                    reject(new Error('Erro ao deletar veículo: ' + event.target.error.message));
+                };
+            });
+        }
+
+        // =======================================================================================
+        // FUNÇÕES GERAIS E CRUD (ADAPTADAS PARA INDEXEDDB)
+        // =======================================================================================
+
+        async function initApp() {
+            try {
+                await openDatabase();
+                await loadAllCarsFromDB(); 
+                renderStock();
+                loadFipeBrandsFilter();
+            } catch (error) {
+                showMessage(`Erro crítico ao carregar o banco de dados local. Os dados serão temporários. ${error.message}`);
+            }
+        }
+
+        function renderStock(carList = cars) {
+            const stockList = document.getElementById('stock-list');
+            stockList.innerHTML = '';
+
+            if (carList.length === 0) {
+                document.getElementById('no-cars-message').style.display = 'block';
+                return;
+            }
+            document.getElementById('no-cars-message').style.display = 'none';
+
+            carList.forEach(car => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td style="font-weight: 700;">${car.placa}</td>
+                    <td>${car.marca}</td>
+                    <td>${car.modelo} (${car.ano_modelo})</td>
+                    <td>R$ ${car.preco_venda.toLocaleString('pt-BR')}</td>
+                    <td><span class="status-${car.status.toLowerCase()}">${car.status}</span></td>
+                    <td>
+                        <button class="btn-info" onclick="openEditCarModal(${car.id})">Gerenciar</button>
+                    </td>
+                `;
+                stockList.appendChild(row);
+            });
+        }
+        
+        function openModal(modalId) { document.getElementById(modalId).style.display = 'block'; }
+        function closeModal(modalId) { document.getElementById(modalId).style.display = 'none'; }
+        function showMessage(text) { document.getElementById('messageText').textContent = text; openModal('messageModal'); }
+
+        function filterCars() {
+            const marcaInfo = document.getElementById('filter-marca-fipe').value;
+            const modeloInfo = document.getElementById('filter-modelo-fipe').value;
+            const status = document.getElementById('filter-status').value;
+            const search = document.getElementById('filter-search').value.toLowerCase();
+
+            const marcaFilterName = marcaInfo ? marcaInfo.split('|')[1].trim() : '';
+            const modeloFilterName = modeloInfo ? modeloInfo.split('|')[1].trim() : '';
+
+            const filteredCars = cars.filter(car => {
+                const matchesStatus = !status || car.status === status;
+                const matchesMarca = !marcaFilterName || car.marca === marcaFilterName;
+                const matchesModelo = !modeloFilterName || car.modelo.includes(modeloFilterName);
+                const matchesSearch = !search || 
+                    car.placa.toLowerCase().includes(search) ||
+                    String(car.chassi).toLowerCase().includes(search);
+                
+                return matchesMarca && matchesModelo && matchesStatus && matchesSearch;
+            });
+
+            renderStock(filteredCars);
+        }
+
+        async function addCar(event) {
+            event.preventDefault();
+
+            const marcaSelect = document.getElementById('new_marca_select');
+            const modeloSelect = document.getElementById('new_modelo_select');
+            const anoSelect = document.getElementById('new_ano_select');
+
+            const marcaInfo = marcaSelect.value;
+            const modeloInfo = modeloSelect.value;
+            const anoInfo = anoSelect.value;
+
+            if (!marcaInfo || !modeloInfo || !anoInfo) {
+                showMessage('Por favor, selecione a Marca, Modelo e Ano Modelo válidos usando a pesquisa FIPE.');
+                return;
+            }
+
+            const fipeMarcaName = document.getElementById('new_marca_name').value;
+            const fipeModeloName = document.getElementById('new_modelo_name').value;
+            const fipeAnoValue = document.getElementById('new_ano_modelo_value').value;
+            
+            const [fipeMarcaCode] = marcaInfo.split('|');
+            const [fipeModeloCode] = modeloInfo.split('|');
+            const [fipeYearCode] = anoInfo.split('|');
+
+            const newCarData = {
+                // Sem 'id' aqui, será adicionado pelo DB
+                placa: document.getElementById('new_placa').value.toUpperCase(),
+                chassi: document.getElementById('new_chassi').value.toUpperCase(),
+                marca: fipeMarcaName, 
+                modelo: fipeModeloName, 
+                ano_modelo: parseInt(fipeAnoValue), 
+                preco_compra: parseFloat(document.getElementById('new_preco_compra').value),
+                preco_venda: parseFloat(document.getElementById('new_preco_venda').value),
+                status: document.getElementById('new_status').value,
+                fipe_marca_code: fipeMarcaCode,
+                fipe_modelo_code: fipeModeloCode,
+                fipe_year_code: fipeYearCode
+            };
+
+            if (cars.some(car => car.placa === newCarData.placa)) {
+                showMessage(`Erro: O veículo com placa ${newCarData.placa} já existe no estoque.`);
+                return;
+            }
+
+            try {
+                const savedCar = await addCarToDB(newCarData); 
+
+                cars.push(savedCar); 
+                document.getElementById('addCarForm').reset();
+                closeModal('addCarModal');
+                renderStock();
+                filterCars(); 
+                showMessage(`Veículo ${savedCar.placa} adicionado com sucesso!`);
+            } catch (e) {
+                showMessage(`Erro ao salvar no banco de dados. ${e.message}`);
+                console.error(e);
+            }
+        }
+
+        function openAddCarModal() {
+            document.getElementById('addCarForm').reset();
+            document.getElementById('new_marca_name').value = '';
+            document.getElementById('new_modelo_name').value = '';
+            document.getElementById('new_ano_modelo_value').value = '';
+            document.getElementById('fipe_price_display').textContent = 'Aguardando Seleção...';
+
+            resetFipeSelectsAdd(); 
+            loadFipeBrandsAdd(); 
+
+            openModal('addCarModal');
+        }
+
+        function openEditCarModal(id) {
+            const car = cars.find(c => c.id === id);
+            if (!car) {
+                showMessage('Veículo não encontrado.');
+                return;
+            }
+
+            document.getElementById('edit_id').value = car.id;
+            document.getElementById('edit-placa-title').textContent = car.placa;
+            document.getElementById('edit_placa').value = car.placa;
+            document.getElementById('edit_chassi').value = car.chassi;
+            document.getElementById('edit_marca').value = car.marca;
+            document.getElementById('edit_modelo').value = car.modelo;
+            document.getElementById('edit_ano_modelo').value = car.ano_modelo;
+            document.getElementById('edit_preco_compra').value = car.preco_compra;
+            document.getElementById('edit_preco_venda').value = car.preco_venda;
+            document.getElementById('edit_status').value = car.status;
+
+            const fipeResultDisplay = document.getElementById('fipe-result');
+            
+            if (car.fipe_marca_code && car.fipe_modelo_code && car.fipe_year_code) {
+                fipeResultDisplay.className = 'fipe-result-box loading';
+                fipeResultDisplay.textContent = 'Buscando valor FIPE atualizado...';
+                fetchFipePriceEdit(car.fipe_marca_code, car.fipe_modelo_code, car.fipe_year_code);
+            } else {
+                fipeResultDisplay.className = 'fipe-result-box error';
+                fipeResultDisplay.textContent = 'Dados FIPE incompletos. Não é possível buscar o valor automático.';
+            }
+
+            openModal('editCarModal');
+        }
+        
+        async function saveCarChanges(event) {
+            event.preventDefault();
+            const id = parseInt(document.getElementById('edit_id').value);
+            const carIndex = cars.findIndex(c => c.id === id);
+
+            if (carIndex !== -1) {
+                const updatedCar = {
+                    id: id,
+                    placa: cars[carIndex].placa, 
+                    chassi: document.getElementById('edit_chassi').value.toUpperCase(),
+                    marca: document.getElementById('edit_marca').value.toUpperCase(), 
+                    modelo: document.getElementById('edit_modelo').value.toUpperCase(), 
+                    ano_modelo: parseInt(document.getElementById('edit_ano_modelo').value),
+                    preco_compra: parseFloat(document.getElementById('edit_preco_compra').value),
+                    preco_venda: parseFloat(document.getElementById('edit_preco_venda').value),
+                    status: document.getElementById('edit_status').value,
+                    fipe_marca_code: cars[carIndex].fipe_marca_code,
+                    fipe_modelo_code: cars[carIndex].fipe_modelo_code,
+                    fipe_year_code: cars[carIndex].fipe_year_code
+                };
+
+                try {
+                    await updateCarInDB(updatedCar);
+                    
+                    cars[carIndex] = updatedCar;
+                    
+                    closeModal('editCarModal');
+                    renderStock();
+                    filterCars(); 
+                    showMessage(`Alterações no veículo ${updatedCar.placa} salvas com sucesso!`);
+                } catch (e) {
+                    showMessage(`Erro ao atualizar no banco de dados. ${e.message}`);
+                    console.error(e);
+                }
+            }
+        }
+
+        async function deleteCar() {
+            const id = parseInt(document.getElementById('edit_id').value);
+            const car = cars.find(c => c.id === id);
+
+            if (confirm(`Tem certeza que deseja EXCLUIR o veículo ${car.placa}? Esta ação é irreversível.`)) {
+                
+                try {
+                    await deleteCarFromDB(id);
+                    
+                    cars = cars.filter(c => c.id !== id);
+                    
+                    closeModal('editCarModal');
+                    renderStock();
+                    filterCars(); 
+                    showMessage(`Veículo ${car.placa} excluído com sucesso.`);
+                } catch (e) {
+                    showMessage(`Erro ao excluir do banco de dados. ${e.message}`);
+                    console.error(e);
+                }
+            }
+        }
+
+        // =======================================================================================
+        // FUNÇÕES DE CONSULTA FIPE
+        // =======================================================================================
+        
+        async function fetchFipeData(url) {
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('Erro ao buscar dados da FIPE.');
+                await new Promise(resolve => setTimeout(resolve, 300));
+                return response.json();
+            } catch (error) {
+                console.error("Erro FIPE:", error);
+                return null;
+            }
+        }
+
+        async function fetchFipePriceEdit(brandCode, modelCode, yearCode) {
+            const fipeResultDisplay = document.getElementById('fipe-result');
+            
+            const url = `${FIPE_API_BASE}/marcas/${brandCode}/modelos/${modelCode}/anos/${yearCode}`;
+            
+            console.log("DEBUG FIPE (Gerenciar): URL de consulta:", url);
+            fipeResultDisplay.textContent = `Buscando em: ${url}`; 
+            
+            const priceData = await fetchFipeData(url);
+
+            if (priceData && priceData.Valor) {
+                console.log("DEBUG FIPE (Gerenciar): Dados recebidos com sucesso:", priceData);
+                fipeResultDisplay.textContent = `FIPE: ${priceData.Valor} | Ref: ${priceData.MesReferencia}`;
+                fipeResultDisplay.className = 'fipe-result-box success';
+            } else {
+                console.error("DEBUG FIPE (Gerenciar): Erro ao buscar dados FIPE ou resposta vazia.", priceData);
+                fipeResultDisplay.textContent = 'Valor FIPE não encontrado para os dados atuais.';
+                fipeResultDisplay.className = 'fipe-result-box error';
+            }
+        }
+
+
+        // =======================================================================================
+        // FUNÇÕES DE CONSULTA FIPE CASCATA (ADICIONAR)
+        // =======================================================================================
+        
+        function resetFipeSelectsAdd(level = 0) {
+            const modelSelect = document.getElementById('new_modelo_select');
+            const yearSelect = document.getElementById('new_ano_select');
+            const priceDisplay = document.getElementById('fipe_price_display');
+
+            if (level <= 1) { 
+                modelSelect.innerHTML = '<option value="">Aguardando Marca</option>';
+                modelSelect.disabled = true;
+                document.getElementById('new_modelo_name').value = '';
+                document.getElementById('new_ano_modelo_value').value = '';
+                priceDisplay.textContent = 'Aguardando Seleção...';
+            }
+            if (level <= 2) { 
+                yearSelect.innerHTML = '<option value="">Aguardando Modelo</option>';
+                yearSelect.disabled = true;
+                document.getElementById('new_ano_modelo_value').value = '';
+                priceDisplay.textContent = 'Aguardando Seleção...';
+            }
+        }
+
+        async function loadFipeBrandsAdd() {
+            const marcaSelect = document.getElementById('new_marca_select');
+            marcaSelect.innerHTML = '<option value="">Carregando...</option>';
+            marcaSelect.disabled = true;
+            document.getElementById('new_marca_name').value = '';
+            resetFipeSelectsAdd(1);
+
+            const brands = await fetchFipeData(`${FIPE_API_BASE}/marcas`);
+            
+            marcaSelect.innerHTML = '<option value="">Selecione a Marca</option>';
+            if (brands && brands.length > 0) {
+                brands.forEach(brand => {
+                    const option = document.createElement('option');
+                    option.value = brand.codigo + '|' + brand.nome.toUpperCase(); 
+                    option.textContent = brand.nome;
+                    marcaSelect.appendChild(option);
+                });
+                marcaSelect.disabled = false;
+            } else {
+                marcaSelect.innerHTML = '<option value="">Erro ao carregar Marcas</option>';
+            }
+        }
+
+        async function loadFipeModels(brandInfo) {
+            const modelSelect = document.getElementById('new_modelo_select');
+            resetFipeSelectsAdd(2); 
+
+            if (!brandInfo) return;
+            
+            const [brandCode, brandName] = brandInfo.split('|');
+            document.getElementById('new_marca_name').value = brandName.trim();
+
+            modelSelect.innerHTML = '<option value="">Carregando Modelos...</option>';
+            modelSelect.disabled = true;
+
+            const modelsData = await fetchFipeData(`${FIPE_API_BASE}/marcas/${brandCode}/modelos`);
+
+            modelSelect.innerHTML = '<option value="">Selecione o Modelo</option>';
+            if (modelsData && modelsData.modelos && modelsData.modelos.length > 0) {
+                modelsData.modelos.forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model.codigo + '|' + model.nome.toUpperCase(); 
+                    option.textContent = model.nome;
+                    modelSelect.appendChild(option);
+                });
+                modelSelect.disabled = false;
+            } else {
+                modelSelect.innerHTML = '<option value="">Nenhum Modelo Encontrado</option>';
+            }
+        }
+
+        async function loadFipeYears(brandInfo, modelInfo) {
+            const yearSelect = document.getElementById('new_ano_select');
+            const priceDisplay = document.getElementById('fipe_price_display');
+            resetFipeSelectsAdd(3); 
+
+            if (!brandInfo || !modelInfo) return;
+
+            const [brandCode] = brandInfo.split('|');
+            const [modelCode, modelName] = modelInfo.split('|');
+            document.getElementById('new_modelo_name').value = modelName.trim();
+
+            yearSelect.innerHTML = '<option value="">Carregando Anos...</option>';
+            yearSelect.disabled = true;
+            priceDisplay.textContent = 'Aguardando Ano...';
+
+            const years = await fetchFipeData(`${FIPE_API_BASE}/marcas/${brandCode}/modelos/${modelCode}/anos`);
+
+            yearSelect.innerHTML = '<option value="">Selecione o Ano Modelo</option>';
+            if (years && years.length > 0) {
+                years.forEach(year => {
+                    const option = document.createElement('option');
+                    const yearOnly = year.nome.match(/(\d{4})/) ? year.nome.match(/(\d{4})/)[1] : '';
+                    option.value = year.codigo + '|' + yearOnly; 
+                    option.textContent = year.nome;
+                    yearSelect.appendChild(option);
+                });
+                yearSelect.disabled = false;
+            } else {
+                yearSelect.innerHTML = '<option value="">Nenhum Ano Encontrado</option>';
+                priceDisplay.textContent = 'Erro ao carregar anos.';
+            }
+        }
+
+        async function fetchFipePriceAdd(brandInfo, modelInfo, yearInfo) {
+            const priceDisplay = document.getElementById('fipe_price_display');
+
+            if (!brandInfo || !modelInfo || !yearInfo) return;
+            
+            const [brandCode] = brandInfo.split('|');
+            const [modelCode] = modelInfo.split('|');
+            const [yearCode, yearValue] = yearInfo.split('|');
+            
+            document.getElementById('new_ano_modelo_value').value = yearValue;
+
+            priceDisplay.className = 'w-full p-2 block border border-blue-400 bg-blue-50 rounded-md font-bold text-center loading';
+            priceDisplay.textContent = 'Buscando Preço FIPE...';
+            
+            const priceData = await fetchFipeData(`${FIPE_API_BASE}/marcas/${brandCode}/modelos/${modelCode}/anos/${yearCode}`);
+
+            if (priceData && priceData.Valor) {
+                priceDisplay.textContent = `FIPE: ${priceData.Valor} | Ref: ${priceData.MesReferencia}`;
+                priceDisplay.className = 'w-full p-2 block border border-blue-400 bg-blue-50 rounded-md font-bold text-center success';
+            } else {
+                priceDisplay.textContent = 'Preço FIPE indisponível.';
+                priceDisplay.className = 'w-full p-2 block border border-blue-400 bg-blue-50 rounded-md font-bold text-center error';
+                document.getElementById('new_ano_modelo_value').value = ''; 
+            }
+        }
+        
+        // =======================================================================================
+        // FUNÇÕES DE CONSULTA FIPE CASCATA (FILTROS)
+        // =======================================================================================
+
+        function resetFipeFilterSelects() {
+            const modelSelect = document.getElementById('filter-modelo-fipe');
+            modelSelect.innerHTML = '<option value="">Todos os Modelos</option>';
+            modelSelect.disabled = true;
+        }
+
+        async function loadFipeBrandsFilter() {
+            const marcaSelect = document.getElementById('filter-marca-fipe');
+            marcaSelect.innerHTML = '<option value="">Todas as Marcas (Carregando...)</option>';
+            marcaSelect.disabled = true;
+            resetFipeFilterSelects();
+
+            const brands = await fetchFipeData(`${FIPE_API_BASE}/marcas`);
+            
+            marcaSelect.innerHTML = '<option value="">Todas as Marcas</option>';
+            if (brands && brands.length > 0) {
+                brands.forEach(brand => {
+                    const option = document.createElement('option');
+                    option.value = brand.codigo + '|' + brand.nome.toUpperCase(); 
+                    option.textContent = brand.nome;
+                    marcaSelect.appendChild(option);
+                });
+                marcaSelect.disabled = false;
+            } else {
+                marcaSelect.innerHTML = '<option value="">Erro ao carregar Marcas</option>';
+            }
+        }
+
+        async function loadFipeFilterModels(brandInfo) {
+            const modelSelect = document.getElementById('filter-modelo-fipe');
+            resetFipeFilterSelects(); 
+
+            if (!brandInfo) {
+                filterCars();
+                return;
+            }
+            
+            const [brandCode] = brandInfo.split('|');
+
+            modelSelect.innerHTML = '<option value="">Carregando Modelos...</option>';
+            modelSelect.disabled = true;
+
+            const modelsData = await fetchFipeData(`${FIPE_API_BASE}/marcas/${brandCode}/modelos`);
+
+            modelSelect.innerHTML = '<option value="">Todos os Modelos</option>';
+            if (modelsData && modelsData.modelos && modelsData.modelos.length > 0) {
+                modelsData.modelos.forEach(model => {
+                    const option = document.createElement('option');
+                    option.value = model.codigo + '|' + model.nome.toUpperCase(); 
+                    option.textContent = model.nome;
+                    modelSelect.appendChild(option);
+                });
+                modelSelect.disabled = false;
+            } else {
+                modelSelect.innerHTML = '<option value="">Nenhum Modelo Encontrado</option>';
+            }
+            filterCars();
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html> 

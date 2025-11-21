@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarFree - Pesquisa de Veículos</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Estilo para a seção de filtros */
+        .search-filters {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            flex: 1 1 200px; /* Garante que os grupos sejam responsivos */
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        
+        /* Estilo para a listagem de resultados (reutilizando grid-container) */
+        .grid-container .card {
+            border: 1px solid #e0e0e0;
+            transition: box-shadow 0.3s;
+        }
+
+        .grid-container .card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .car-details {
+            font-size: 1.1em;
+            margin: 5px 0;
+            color: #007bff;
+            font-weight: bold;
+        }
+        
+        .car-details span {
+            display: block;
+            font-size: 0.9em;
+            color: #6c757d;
+            font-weight: normal;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <a href="index.html" class="logo">CarFree</a>
+        <nav class="nav">
+            <a href="pesquisa.html">Vendas</a>
+            <a href="#">Destaques</a>
+            <a href="#sobre">Sobre</a>
+            <a href="#contato-final">Contato</a>
+            
+            <a href="login.html" class="btn-login-link">
+                <button class="btn-login">Login</button>
+            </a>
+            <a href="cadastro.html" class="btn-signup-link">
+                <button class="btn-signup">Cadastro</button>
+            </a>
+        </nav>
+    </header> 
+
+    <main class="container" style="padding-top: 40px; min-height: 60vh;">
+        <h1>Pesquisar Veículos em Estoque</h1>
+        <p>Encontre o carro ideal em nosso estoque atual.</p>
+
+        <section class="search-filters">
+            <div class="filter-group">
+                <label for="marca">Marca</label>
+                <select id="marca">
+                    <option value="">Todas</option>
+                    <option value="fiat">Fiat</option>
+                    <option value="chevrolet">Chevrolet</option>
+                    <option value="ford">Ford</option>
+                    <option value="vw">Volkswagen</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="modelo">Modelo</label>
+                <input type="text" id="modelo" placeholder="Ex: Onix, Argo">
+            </div>
+
+            <div class="filter-group">
+                <label for="min-preco">Preço Mínimo (R$)</label>
+                <input type="number" id="min-preco" value="20000" min="0">
+            </div>
+
+            <div class="filter-group">
+                <label for="max-preco">Preço Máximo (R$)</label>
+                <input type="number" id="max-preco" value="150000" min="0">
+            </div>
+
+            <div class="filter-group" style="flex: 0 0 auto;">
+                <button class="btn-primary" style="padding: 10px 20px; width: 100%;">Buscar</button>
+            </div>
+        </section>
+
+        <h2>Resultados Encontrados (7 Veículos)</h2>
+
+        <div class="grid-container">
+            
+            <div class="card" style="flex: 1 1 calc(33.333% - 20px);">
+                <div class="card-img" style="background-color: #3498db; height: 180px;"></div>
+                <div class="card-content">
+                    <h3>Chevrolet Onix Plus 2021</h3>
+                    <p class="car-details">R$ 68.900,00 <span>1.0 Turbo, Automático, 35.000km</span></p>
+                    <button class="btn-primary" style="width: 100%; margin-top: 15px;">Ver Detalhes</button>
+                </div>
+            </div>
+
+            <div class="card" style="flex: 1 1 calc(33.333% - 20px);">
+                <div class="card-img" style="background-color: #2ecc71; height: 180px;"></div>
+                <div class="card-content">
+                    <h3>Fiat Argo 2020</h3>
+                    <p class="car-details">R$ 49.500,00 <span>1.3 Firefly, Manual, 50.000km</span></p>
+                    <button class="btn-primary" style="width: 100%; margin-top: 15px;">Ver Detalhes</button>
+                </div>
+            </div>
+            
+            <div class="card" style="flex: 1 1 calc(33.333% - 20px);">
+                <div class="card-img" style="background-color: #f39c12; height: 180px;"></div>
+                <div class="card-content">
+                    <h3>Ford Ka Sedan 2018</h3>
+                    <p class="car-details">R$ 38.000,00 <span>1.0, Manual, 72.000km</span></p>
+                    <button class="btn-primary" style="width: 100%; margin-top: 15px;">Ver Detalhes</button>
+                </div>
+            </div>
+            
+            <div class="card" style="flex: 1 1 calc(33.333% - 20px);">
+                <div class="card-img" style="background-color: #e74c3c; height: 180px;"></div>
+                <div class="card-content">
+                    <h3>VW T-Cross 2022</h3>
+                    <p class="car-details">R$ 115.000,00 <span>1.0 TSI, Automático, 18.000km</span></p>
+                    <button class="btn-primary" style="width: 100%; margin-top: 15px;">Ver Detalhes</button>
+                </div>
+            </div>
+            
+            <div class="card" style="flex: 1 1 calc(33.333% - 20px);">
+                <div class="card-img" style="background-color: #9b59b6; height: 180px;"></div>
+                <div class="card-content">
+                    <h3>Renault Kwid 2023</h3>
+                    <p class="car-details">R$ 55.900,00 <span>1.0, Manual, 10.000km</span></p>
+                    <button class="btn-primary" style="width: 100%; margin-top: 15px;">Ver Detalhes</button>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 CarFree. Todos os direitos reservados.</p>
+    </footer>
+    
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarFree - Pesquisa DETRAN</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Estilos específicos para a pesquisa Detran */
+        .detran-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 30px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .detran-form-group {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            align-items: flex-end;
+        }
+        .detran-form-group > div {
+            flex: 1;
+        }
+        .detran-form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .detran-form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1em;
+            text-transform: uppercase;
+        }
+        .detran-result-box {
+            margin-top: 30px;
+            border: 1px solid #007bff;
+            border-radius: 8px;
+            padding: 25px;
+            background-color: #f7faff;
+        }
+        .detran-result-box h3 {
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            color: #007bff;
+        }
+        .detran-result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #ced4da;
+        }
+        .detran-result-item span:first-child {
+            font-weight: bold;
+            color: #555;
+        }
+        .alert-box {
+            padding: 15px;
+            background-color: #fcf8e3;
+            border: 1px solid #faebcc;
+            color: #8a6d3b;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <a href="dashboard.html" class="logo">CarFree</a>
+        <nav class="nav">
+            <a href="estoque.html">Estoque</a>
+            <a href="verificacao.html">Verificação FIPE</a>
+            <a href="minha_conta.html">Minha Conta</a>
+            <a href="pesquisa_detran.html" style="font-weight: bold; color: #007bff;">Pesquisa Detran</a>
+            
+            <a href="/logout" class="btn-signup-link">
+                <button class="btn-signup" style="background-color: #dc3545;">Sair</button>
+            </a>
+        </nav>
+    </header> 
+
+    <main class="container" style="padding-top: 40px; min-height: 60vh;">
+        <h1>Pesquisa e Histórico Veicular (DETRAN)</h1>
+        <p>Preencha os dados abaixo para simular a consulta de débitos, multas e histórico do veículo.</p>
+        
+        <div class="detran-container">
+            <div class="alert-box">
+                <strong>ATENÇÃO:</strong> Crawlers para sites do DETRAN (órgão governamental) são estritamente proibidos devido a restrições legais e técnicas (CAPTCHA/Segurança). Esta página apenas **SIMULA** a busca com dados fictícios para fins estudantis. A integração real exige o uso de **APIs PAGAS** de terceiros credenciados.
+            </div>
+
+            <form id="detran-search-form" onsubmit="handleDetranSearch(event)">
+                <div class="detran-form-group">
+                    <div>
+                        <label for="placa">Placa</label>
+                        <input type="text" id="placa" placeholder="ABC-1234 ou ABC1D23" required maxlength="7">
+                    </div>
+                    <div>
+                        <label for="chassi">Número do Chassi</label>
+                        <input type="text" id="chassi" placeholder="Últimos 8 dígitos" required minlength="8" maxlength="17">
+                    </div>
+                    <div>
+                        <button type="submit" class="btn-primary" style="padding: 10px 20px; width: 100%;">
+                            Consultar Histórico
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="detran-result-box" id="resultadoDetran" style="display: none;">
+                <h3>Resultado da Pesquisa Veicular <span id="placaResultado"></span></h3>
+                
+                <div class="detran-result-item">
+                    <span>Marca/Modelo:</span>
+                    <span id="resultadoMarcaModelo"></span>
+                </div>
+                <div class="detran-result-item">
+                    <span>Ano Fabricação/Modelo:</span>
+                    <span id="resultadoAno"></span>
+                </div>
+                <div class="detran-result-item">
+                    <span>Cor:</span>
+                    <span id="resultadoCor"></span>
+                </div>
+                <div class="detran-result-item">
+                    <span>Situação:</span>
+                    <span id="resultadoSituacao"></span>
+                </div>
+                <div class="detran-result-item" style="background-color: #ffe0e0;">
+                    <span>**Débitos Totais:**</span>
+                    <span id="resultadoDebitos" style="font-weight: bold; color: #dc3545;"></span>
+                </div>
+                <div class="detran-result-item" style="background-color: #fff3cd;">
+                    <span>**Restrições/Impedimentos:**</span>
+                    <span id="resultadoRestricoes" style="font-weight: bold; color: #ffc107;"></span>
+                </div>
+                <div class="detran-result-item">
+                    <span>Última Atualização:</span>
+                    <span id="resultadoData"></span>
+                </div>
+            </div>
+            
+            <p id="detranMessage" style="text-align: center; margin-top: 15px; color: red;"></p>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 CarFree. Todos os direitos reservados.</p>
+    </footer>
+
+    <script>
+        // =======================================================================================
+        // SIMULAÇÃO DE CONSULTA DETRAN (FRONTEND)
+        // =======================================================================================
+        
+        const resultadoDetranBox = document.getElementById('resultadoDetran');
+        const detranMessage = document.getElementById('detranMessage');
+        const placaInput = document.getElementById('placa');
+
+        // Dados Simples Fictícios para Simulação
+        const SIMULATED_DATA = {
+            'ABC1234': {
+                MarcaModelo: 'FIAT ARGO 1.3',
+                Ano: '2020/2020',
+                Cor: 'Branca',
+                Situacao: 'Ativo - Licenciado',
+                Debitos: 'R$ 850,00 (IPVA e Multas)',
+                Restricoes: 'Nenhuma',
+                Data: '04/11/2025 - 10:30h'
+            },
+            'XYZ9876': {
+                MarcaModelo: 'VW T-CROSS 1.0 TSI',
+                Ano: '2022/2022',
+                Cor: 'Prata',
+                Situacao: 'Ativo - Licenciado',
+                Debitos: 'R$ 0,00',
+                Restricoes: 'Financiamento (Alienação Fiduciária)',
+                Data: '04/11/2025 - 10:30h'
+            },
+            'DEFAULT': {
+                MarcaModelo: 'CHEVROLET ONIX 1.0',
+                Ano: '2019/2020',
+                Cor: 'Vermelha',
+                Situacao: 'Ativo - Licenciado',
+                Debitos: 'R$ 0,00',
+                Restricoes: 'Nenhuma',
+                Data: '04/11/2025 - 10:30h'
+            }
+        };
+
+        function formatPlaca(placa) {
+            // Remove qualquer traço e formata para o padrão Mercosul (XXX1D23) ou antigo (XXX-1234)
+            placa = placa.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (placa.length === 7) {
+                // Tenta formatar para o padrão antigo se for o caso
+                return placa.substring(0, 3) + '-' + placa.substring(3);
+            }
+            return placa;
+        }
+
+        function handleDetranSearch(event) {
+            event.preventDefault(); 
+            detranMessage.textContent = '';
+            resultadoDetranBox.style.display = 'none';
+
+            const placaCrua = placaInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            const chassi = document.getElementById('chassi').value.toUpperCase();
+
+            // Simula uma espera de rede
+            detranMessage.textContent = 'Buscando dados no servidor... Aguarde (Simulação)';
+            setTimeout(() => {
+                detranMessage.textContent = '';
+                
+                // 1. Tenta encontrar a placa simulada
+                let data = SIMULATED_DATA[placaCrua] || SIMULATED_DATA.DEFAULT;
+
+                // 2. Preenche os campos de resultado
+                document.getElementById('placaResultado').textContent = formatPlaca(placaCrua);
+                document.getElementById('resultadoMarcaModelo').textContent = data.MarcaModelo;
+                document.getElementById('resultadoAno').textContent = data.Ano;
+                document.getElementById('resultadoCor').textContent = data.Cor;
+                document.getElementById('resultadoSituacao').textContent = data.Situacao;
+                document.getElementById('resultadoDebitos').textContent = data.Debitos;
+                document.getElementById('resultadoRestricoes').textContent = data.Restricoes;
+                document.getElementById('resultadoData').textContent = data.Data;
+
+                // 3. Exibe o resultado
+                resultadoDetranBox.style.display = 'block';
+
+            }, 2000); // Simula 2 segundos de latência
+        }
+    </script>
+</body>
+</html>
